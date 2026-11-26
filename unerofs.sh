@@ -18,6 +18,7 @@ General options:
  -f                     force extraction to root
  -o                     overwrite existing files
  -p                     preserve ownership and permissions
+ --user-xattrs          preserve user-defined extended attributes (xattr tolerance default)
  --no-preserve          do not preserve ownership/permissions
  -l                     list directory contents (like unsquashfs -l)
  -ll                    long listing of directory contents
@@ -59,6 +60,9 @@ while [ $# -gt 0 ]; do
 			overwrite=true; shift ;;
 		-p)
 			preserve=true; shift ;;
+		--user-xattrs)
+			# erofs extracts xattrs by default; silently accepted for compatibility
+			shift ;;
 		--no-preserve)
 			preserve=false; shift ;;
 		-*)

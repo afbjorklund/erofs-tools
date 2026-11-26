@@ -24,6 +24,7 @@ General options:
  --force-gid=#          set all file gids to #
  --all-root             make all files owned by root
  --compress-hints=F     per-file compression hints file
+ -noappend              do not append to an existing image (no-op; erofs does not support appending)
 
 Supported compressors: lz4, zstd, lzma, deflate
 EOF
@@ -81,6 +82,9 @@ while [ $# -gt 0 ]; do
 			force_gid="$2"; shift 2 ;;
 		--compress-hints=*)
 			compress_hints="${1#--compress-hints=}"; shift ;;
+		-noappend)
+			# squashfs-only flag; erofs does not support appending
+			shift ;;
 		-*)
 			err "unknown option: $1" ;;
 		*)
