@@ -17,6 +17,7 @@ General options:
  -d<0-9>                verbosity: 0=quiet, 9=verbose (default 1)
  -x#                    xattr tolerance: <0 disables xattrs; default 2
  -z compressor          compressor (lz4/zstd/lzma/deflate)
+ -comp <comp>           alias for -z (squashfs compatibility)
  -L label               volume label (maximum 15 bytes)
  -T#                    fixed UNIX timestamp
  -U uuid                filesystem UUID
@@ -37,6 +38,7 @@ block_size=""
 verbosity=""
 xattr_tol=""
 compressor=""
+compress_level=""
 volume_label=""
 timestamp=""
 uuid_str=""
@@ -64,6 +66,10 @@ while [ $# -gt 0 ]; do
 			xattr_tol="$2"; shift 2 ;;
 		-z|-Z)
 			compressor="$2"; shift 2 ;;
+		-comp)
+			compressor="$2"; shift 2 ;;
+		-Xcompression-level)
+			compress_level="$2"; shift 2 ;;
 		-L)
 			volume_label="$2"; shift 2 ;;
 		-T)
@@ -125,7 +131,11 @@ if [ -n "$compressor" ]; then
 		*)
 			err "unsupported compressor: $compressor (supported: lz4, zstd, lzma, deflate)" ;;
 	esac
-	args="$args -z $compressor"
+	if [ -n "$compress_level" ]; then
+		args="$args -z $compressor,level=$compress_level"
+	else
+		args="$args -z $compressor"
+	fi
 fi
 
 if [ -n "$volume_label" ]; then
