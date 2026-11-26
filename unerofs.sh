@@ -1,6 +1,6 @@
 #!/bin/sh
 # unerofs.sh - extract an EROFS filesystem image (unsquashfs-like)
-# Maps squashfs-style CLI options to erofs-utils fsck.erofs --extract.
+# Maps unsquashfs-style CLI options to erofs-utils fsck.erofs --extract.
 set -e
 
 EROFS_FSCK="${EROFS_FSCK:-fsck.erofs}"
@@ -15,15 +15,16 @@ General options:
  -V, --version          print version and exit
  -h, --help             display this help
  -d DEST                extract to DEST
- -f                     force extraction to root
- -o                     overwrite existing files
- -p                     preserve ownership and permissions
- --user-xattrs          preserve user-defined extended attributes (xattr tolerance default)
- --no-preserve          do not preserve ownership/permissions
- -l                     list directory contents (like unsquashfs -l)
- -ll                    long listing of directory contents
+ -o[ffset] <bytes>      skip <bytes> at start of IMAGE
+ -f[orce]               allow extraction to root
+ -[no-]xattrs           whether to dump extended attributes (default off)
+ -q[uiet]               quiet execution
+ -V                     print version number
 
-Supported compressors (read-only, auto-detected): lz4, zstd, lzma, deflate
+Filesystem listing options:
+ -l[s]                  list filesystem, but do not extract files
+ -ll[s]                 list filesystem with file attributes
+
 EOF
 	exit 0
 }
@@ -32,8 +33,9 @@ err() { echo "$0: $*" >&2; exit 1; }
 
 dest=""
 force=false
-overwrite=false
-preserve=true
+xattrs=""
+verbose=1
+offset=""
 list_mode=""
 
 # Handle listing modes before parsing other options
@@ -54,17 +56,30 @@ while [ $# -gt 0 ]; do
 			dest="$2"; shift 2 ;;
 		-d*)
 			dest="${1#-d}"; shift ;;
-		-f)
-			force=true; shift ;;
 		-o)
-			overwrite=true; shift ;;
-		-p)
-			preserve=true; shift ;;
-		--user-xattrs)
-			# erofs extracts xattrs by default; silently accepted for compatibility
-			shift ;;
-		--no-preserve)
-			preserve=false; shift ;;
+			offset="$2"; shift 2 ;;
+		-o*)
+			offset="${1#-o}"; shift ;;
+		--offset=*)
+			offset="${1#--offset=}"; shift ;;
+		--offset)
+			offset="$2"; shift 2 ;;
+		-f|--force)
+			force=true; shift ;;
+		-f*)
+			force=true; shift ;;
+		-xattrs)
+			xattrs="--xattrs"; shift ;;
+		-no-xattrs)
+			xattrs="--no-xattrs"; shift ;;
+		-q|--quiet)
+			verbose=0; shift ;;
+		-q*)
+			verbose=0; shift ;;
+		-l)
+			list_mode="l"; shift ;;
+		-ll)
+			list_mode="ll"; shift ;;
 		-*)
 			err "unknown option: $1" ;;
 		*)
@@ -104,18 +119,20 @@ fi
 
 args="--extract=$dest"
 
+if [ -n "$offset" ]; then
+	args="$args --offset=$offset"
+fi
+
 if [ "$force" = true ]; then
 	args="$args --force"
 fi
 
-if [ "$overwrite" = true ]; then
-	args="$args --overwrite"
+if [ -n "$xattrs" ]; then
+	args="$args $xattrs"
 fi
 
-if [ "$preserve" = true ]; then
-	args="$args --preserve"
-else
-	args="$args --no-preserve"
+if [ "$verbose" = 0 ]; then
+	args="$args -d 0"
 fi
 
 exec "$EROFS_FSCK" $args "$image"
