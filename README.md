@@ -42,6 +42,8 @@ Both tools are shell wrappers around the `erofs-utils` library:
 - **`mkfs.erofs`** — builds an EROFS image (supports multiple compressors, block size, xattrs, etc.)
 - **`fsck.erofs --extract`** — extracts an EROFS image to a directory
 
+https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git
+
 The on-disk format differs from SquashFS (EROFS pcluster/block compression vs SquashFS fragment compression), so compression algorithm mappings are:
 - `gzip` → `deflate`
 - `lz4` → `lz4`
