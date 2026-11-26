@@ -74,6 +74,9 @@ while [ $# -gt 0 ]; do
 			xattrs="--no-xattrs"; shift ;;
 		-q|--quiet)
 			verbose=0; shift ;;
+		-n|-no-progress)
+			# squashfs progress flag; erofs does not display progress; silently ignore
+			shift ;;
 		-q*)
 			verbose=0; shift ;;
 		-*)
