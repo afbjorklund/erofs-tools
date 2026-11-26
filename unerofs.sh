@@ -76,10 +76,6 @@ while [ $# -gt 0 ]; do
 			verbose=0; shift ;;
 		-q*)
 			verbose=0; shift ;;
-		-l)
-			list_mode="l"; shift ;;
-		-ll)
-			list_mode="ll"; shift ;;
 		-*)
 			err "unknown option: $1" ;;
 		*)
