@@ -17,6 +17,7 @@ General options:
  -d<0-9>                verbosity: 0=quiet, 9=verbose (default 1)
  -x#                    xattr tolerance: <0 disables xattrs; default 2
  -z compressor          compressor (lz4/zstd/lzma/deflate)
+ -n                     no progress (silently ignored; erofs does not display progress)
  -comp <comp>           alias for -z (squashfs compatibility)
  -L label               volume label (maximum 15 bytes)
  -T#                    fixed UNIX timestamp
@@ -64,6 +65,9 @@ while [ $# -gt 0 ]; do
 			verbosity="$2"; shift 2 ;;
 		-x)
 			xattr_tol="$2"; shift 2 ;;
+		-n|--no-progress)
+			# squashfs progress flag; erofs does not display progress; silently ignore
+			shift ;;
 		-z|-Z)
 			compressor="$2"; shift 2 ;;
 		-comp)
